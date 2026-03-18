@@ -1,0 +1,109 @@
+<?php
+require_once "../includes/auth_check.php";
+require_once "../config/db.php";
+
+if ($_SESSION['user']['role'] != 'admin') {
+    exit("ไม่มีสิทธิ์");
+}
+
+$id = $_GET['id'];
+
+$stmt = $conn->prepare("SELECT * FROM suppliers WHERE supplier_id = ?");
+$stmt->execute([$id]);
+$s = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    $stmt = $conn->prepare("
+        UPDATE suppliers 
+        SET supplier_name=?, phone=?, email=?, address=?
+        WHERE supplier_id=?
+    ");
+    $stmt->execute([
+        $_POST['supplier_name'],
+        $_POST['phone'],
+        $_POST['email'],
+        $_POST['address'],
+        $id
+    ]);
+
+    header("Location: index.php");
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แก้ไขซัพพลายเออร์</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f4f4f4; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .container { 
+            background: #fff; 
+            padding: 40px; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 450px; 
+        }
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        label { font-weight: bold; color: #666; display: block; margin-top: 15px; font-size: 14px; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 5px; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+            box-sizing: border-box; 
+            font-size: 14px;
+        }
+        input:focus { border-color: #ffc107; outline: none; }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background: #ffc107; 
+            color: #333; 
+            border: none; 
+            border-radius: 5px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            margin-top: 25px; 
+            font-weight: bold;
+        }
+        button:hover { background: #e0a800; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #666; text-decoration: none; font-size: 14px; }
+        .back-link:hover { color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>✏️ แก้ไขซัพพลายเออร์</h2>
+    <form method="POST">
+        <label>ชื่อซัพพลายเออร์</label>
+        <input type="text" name="supplier_name" value="<?php echo htmlspecialchars($s['supplier_name']); ?>" required>
+        <label>เบอร์โทรศัพท์</label>
+        <input type="text" name="phone" value="<?php echo htmlspecialchars($s['phone']); ?>">
+        <label>อีเมล</label>
+        <input type="email" name="email" value="<?php echo htmlspecialchars($s['email']); ?>">
+        <label>ที่อยู่</label>
+        <input type="text" name="address" value="<?php echo htmlspecialchars($s['address']); ?>">
+
+        <button type="submit"><i class="fas fa-save"></i> บันทึกการแก้ไข</button>
+    </form>
+    <a href="index.php" class="back-link">← ยกเลิก</a>
+</div>
+
+</body>
+</html>
